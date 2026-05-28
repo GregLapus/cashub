@@ -1,0 +1,38 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}System Audit Log{% endblock %}
+{% block content %}
+<form method="get" style="margin-bottom:1.25rem;">
+  <div class="ap-search-bar">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search descriptions..." class="ap-input" style="max-width:300px;">
+    <select name="action" class="ap-input" style="width:auto;">
+      <option value="">All Actions</option>
+      {% for val, label in action_choices %}<option value="{{ val }}" {% if action_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Filter</button>
+    <a href="{% url 'admin_portal:audit_log' %}" class="btn btn-ghost btn-sm">Clear</a>
+  </div>
+</form>
+<div class="ap-card">
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Description</th></tr></thead>
+      <tbody>
+      {% for log in logs %}
+      <tr>
+        <td style="white-space:nowrap;font-size:0.78rem;color:#6b7280;">{{ log.timestamp|date:"M d, Y" }}<br>{{ log.timestamp|date:"H:i:s" }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <div class="u-avatar" style="width:28px;height:28px;font-size:0.65rem;">{{ log.user.get_display_name|first|upper|default:"S" }}</div>
+            <span style="font-size:0.82rem;">{{ log.user.get_display_name|default:"System" }}</span>
+          </div>
+        </td>
+        <td><span class="badge badge-pending">{{ log.get_action_display }}</span></td>
+        <td style="font-size:0.83rem;">{{ log.description }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="4" class="ap-table-empty">No audit records found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

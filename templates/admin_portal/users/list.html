@@ -1,0 +1,80 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}<span>{{ total }} students registered</span>{% endblock %}
+
+{% block content %}
+<div class="ap-search-bar">
+  <form method="get" style="display:flex;gap:0.6rem;flex-wrap:wrap;width:100%;">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name, ID, or email..." class="ap-input" style="max-width:300px;">
+    <div class="ap-filter-chips">
+      <a href="?" class="ap-chip {% if not status_filter %}active{% endif %}">All</a>
+      <a href="?status=pending{% if search %}&q={{ search }}{% endif %}" class="ap-chip {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+      <a href="?status=verified{% if search %}&q={{ search }}{% endif %}" class="ap-chip {% if status_filter == 'verified' %}active{% endif %}">Verified</a>
+      <a href="?status=rejected{% if search %}&q={{ search }}{% endif %}" class="ap-chip {% if status_filter == 'rejected' %}active{% endif %}">Rejected</a>
+      <a href="?role=officer{% if search %}&q={{ search }}{% endif %}" class="ap-chip {% if role_filter == 'officer' %}active{% endif %}">Officers</a>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i></button>
+  </form>
+</div>
+
+<div class="ap-card">
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Student ID</th>
+          <th>Course</th>
+          <th>Yr</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Registered</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.6rem;">
+            {% if u.profile_picture %}
+            <img src="{{ u.profile_picture.url }}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;">
+            {% else %}
+            <div class="u-avatar">{{ u.first_name|first }}{{ u.last_name|first }}</div>
+            {% endif %}
+            <div>
+              <div style="font-weight:600;font-size:0.84rem;">
+                {{ u.get_full_name }}
+                {% if u.is_verified_badge %}<i class="fa fa-circle-check" style="color:#059669;font-size:0.75rem;margin-left:3px;" title="Verified"></i>{% endif %}
+              </div>
+              <div style="font-size:0.72rem;color:#9ca3af;">{{ u.email }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:0.82rem;font-weight:600;">{{ u.student_id }}</td>
+        <td style="font-size:0.8rem;">{{ u.course }}</td>
+        <td style="text-align:center;">{{ u.year_level }}</td>
+        <td><span class="badge badge-{{ u.role }}">{{ u.get_role_display }}</span></td>
+        <td><span class="badge badge-{{ u.status }}">{{ u.get_status_display }}</span></td>
+        <td style="font-size:0.78rem;color:#6b7280;white-space:nowrap;">{{ u.date_joined|date:"M d, Y" }}</td>
+        <td>
+          <div style="display:flex;gap:0.3rem;">
+            <a href="{% url 'admin_portal:user_detail' u.id %}" class="btn btn-ghost btn-xs"><i class="fa fa-eye"></i></a>
+            {% if u.status == 'pending' %}
+            <form method="post" action="{% url 'admin_portal:user_verify' u.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button name="action" value="approve" class="btn btn-success btn-xs"><i class="fa fa-check"></i></button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="ap-table-empty"><i class="fa fa-users" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;"></i> No students found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

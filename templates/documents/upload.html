@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Upload Document{% endblock %}
+{% block page_title %}Upload Document{% endblock %}
+{% block content %}
+<div style="max-width:580px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header"><i class="fa fa-upload"></i> Upload New Document</div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group"><label class="form-label">Title *</label>{{ form.title }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="form-group"><label class="form-label">Document Type *</label>{{ form.doc_type }}</div>
+          <div class="form-group"><label class="form-label">Organization</label>{{ form.organization }}</div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label>{{ form.description }}</div>
+        <div class="form-group"><label class="form-label">File *</label>{{ form.file }}</div>
+        <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;"><label style="margin:0;font-size:0.85rem;">{{ form.is_public }} Make this document publicly visible</label></div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-upload"></i> Upload</button>
+          <a href="{% url 'documents:list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

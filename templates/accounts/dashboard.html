@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-icon blue"><i class="fa fa-users"></i></div><div class="stat-info"><div class="stat-value">{{ my_orgs|length }}</div><div class="stat-label">My Organizations</div></div></div>
+  <div class="stat-card"><div class="stat-icon gold"><i class="fa fa-flag"></i></div><div class="stat-info"><div class="stat-value">{{ upcoming_events|length }}</div><div class="stat-label">Upcoming Events</div></div></div>
+  <div class="stat-card"><div class="stat-icon green"><i class="fa fa-bullhorn"></i></div><div class="stat-info"><div class="stat-value">{{ announcements|length }}</div><div class="stat-label">Announcements</div></div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+  <div class="card">
+    <div class="card-header"><span><i class="fa fa-bullhorn"></i> Announcements</span><a href="{% url 'announcements:list' %}" class="btn btn-sm btn-secondary">View All</a></div>
+    <div class="card-body">
+      {% for ann in announcements %}
+      <div style="padding:0.6rem 0;border-bottom:1px solid #f0f2f5;">
+        {% if ann.is_pinned %}<i class="fa fa-thumbtack" style="color:var(--cas-accent);margin-right:4px;"></i>{% endif %}
+        <div style="font-weight:600;font-size:0.87rem;">{{ ann.title }}</div>
+        <div style="font-size:0.77rem;color:#888;">{{ ann.posted_by.get_display_name }} &bull; {{ ann.created_at|date:"M d, Y" }}</div>
+      </div>
+      {% empty %}<p style="color:#aaa;font-size:0.85rem;">No announcements yet.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span><i class="fa fa-calendar"></i> Upcoming Events</span><a href="{% url 'events:calendar' %}" class="btn btn-sm btn-secondary">Calendar</a></div>
+    <div class="card-body">
+      {% for event in upcoming_events %}
+      <div style="padding:0.6rem 0;border-bottom:1px solid #f0f2f5;display:flex;gap:0.75rem;align-items:center;">
+        <div style="background:var(--cas-primary);color:#fff;border-radius:8px;padding:0.3rem 0.5rem;text-align:center;min-width:42px;">
+          <div style="font-size:1rem;font-weight:800;line-height:1;">{{ event.event_date|date:"d" }}</div>
+          <div style="font-size:0.6rem;text-transform:uppercase;">{{ event.event_date|date:"M" }}</div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.87rem;">{{ event.title }}</div>
+          <div style="font-size:0.77rem;color:#888;">{{ event.organization }}</div>
+        </div>
+      </div>
+      {% empty %}<p style="color:#aaa;font-size:0.85rem;">No upcoming events.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% if my_orgs %}
+<div class="card" style="margin-top:1.25rem;">
+  <div class="card-header"><i class="fa fa-users"></i> My Organizations</div>
+  <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap;">
+    {% for m in my_orgs %}
+    <a href="{% url 'organizations:detail' m.organization.pk %}" style="display:flex;align-items:center;gap:0.5rem;background:#f4f7fb;border-radius:8px;padding:0.6rem 1rem;text-decoration:none;color:var(--cas-dark);">
+      <i class="fa fa-building" style="color:var(--cas-primary);"></i>
+      <div><div style="font-weight:600;font-size:0.85rem;">{{ m.organization.name }}</div><div style="font-size:0.73rem;color:#888;">{{ m.get_role_display }}</div></div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

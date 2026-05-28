@@ -1,0 +1,63 @@
+{% extends "org_portal/base.html" %}
+{% block title %}Dashboard — {{ org.name }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem;">
+  <div style="font-size:1.05rem;font-weight:800;color:#065f46;">{{ org.name }}</div>
+  <div style="font-size:0.82rem;color:#6b7280;">{{ org.description|truncatechars:100 }}</div>
+</div>
+
+<!-- Stats -->
+<div class="ap-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:1.5rem;">
+  <div class="ap-stat"><div class="ap-stat-icon ic-teal"><i class="fa fa-wallet"></i></div><div><div class="ap-stat-val">₱{{ budget|floatformat:2 }}</div><div class="ap-stat-label">Budget</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-red"><i class="fa fa-arrow-trend-down"></i></div><div><div class="ap-stat-val">₱{{ expense|floatformat:2 }}</div><div class="ap-stat-label">Expenses</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon {% if balance >= 0 %}ic-green{% else %}ic-amber{% endif %}"><i class="fa fa-scale-balanced"></i></div><div><div class="ap-stat-val" style="color:{% if balance >= 0 %}#059669{% else %}#d97706{% endif %};">₱{{ balance|floatformat:2 }}</div><div class="ap-stat-label">Net Balance</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-blue"><i class="fa fa-users"></i></div><div><div class="ap-stat-val">{{ total_members }}</div><div class="ap-stat-label">Members</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-amber"><i class="fa fa-clock"></i></div><div><div class="ap-stat-val">{{ pending_docs }}</div><div class="ap-stat-label">Docs Pending</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-green"><i class="fa fa-circle-check"></i></div><div><div class="ap-stat-val">{{ approved_docs }}</div><div class="ap-stat-label">Docs Approved</div></div></div>
+</div>
+
+<div class="ap-grid-2">
+  <!-- Recent Documents -->
+  <div class="ap-card">
+    <div class="ap-card-header">
+      <h3><i class="fa fa-file-lines"></i> Recent Documents</h3>
+      <a href="{% url 'org_portal:document_submit' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Submit New</a>
+    </div>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Submitted</th></tr></thead>
+        <tbody>
+        {% for doc in recent_docs %}
+        <tr>
+          <td style="font-weight:600;font-size:0.85rem;">{{ doc.title|truncatechars:35 }}</td>
+          <td style="font-size:0.78rem;color:#6b7280;">{{ doc.get_doc_type_display }}</td>
+          <td><span class="badge badge-{{ doc.status }}">{{ doc.get_status_display }}</span></td>
+          <td style="font-size:0.78rem;">{{ doc.submitted_at|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="ap-table-empty">No documents submitted yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Upcoming Events -->
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-flag"></i> Upcoming Events</h3></div>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>Event</th><th>Date</th><th>Venue</th></tr></thead>
+        <tbody>
+        {% for event in upcoming_events %}
+        <tr>
+          <td style="font-weight:600;font-size:0.85rem;">{{ event.title|truncatechars:30 }}</td>
+          <td style="font-size:0.8rem;white-space:nowrap;">{{ event.event_date|date:"M d, Y" }}</td>
+          <td style="font-size:0.8rem;">{{ event.venue|truncatechars:25 }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="3" class="ap-table-empty">No upcoming events.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

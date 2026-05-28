@@ -1,0 +1,23 @@
+{% extends "org_portal/base.html" %}
+{% block title %}Events — {{ org.name }}{% endblock %}
+{% block page_title %}Organization Events{% endblock %}
+{% block content %}
+<div class="ap-card">
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>Budget</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+      <tr>
+        <td><div style="font-weight:700;font-size:0.85rem;">{{ event.title }}</div><div style="font-size:0.73rem;color:#9ca3af;">{{ event.description|truncatechars:50 }}</div></td>
+        <td style="font-size:0.82rem;white-space:nowrap;">{{ event.event_date|date:"M d, Y" }}</td>
+        <td style="font-size:0.82rem;">{{ event.venue }}</td>
+        <td style="font-weight:600;font-size:0.82rem;">₱{{ event.budget|floatformat:2 }}</td>
+        <td><span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span></td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="ap-table-empty">No events for this organization.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "org_portal/base.html" %}
+{% block title %}Submit Document{% endblock %}
+{% block page_title %}Submit Activity Document{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'org_portal:document_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>
+{% endblock %}
+{% block content %}
+<div style="max-width:640px;">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-file-lines"></i> New Document Submission</h3></div>
+    <div class="ap-card-body">
+      <div class="ap-alert ap-alert-info" style="margin-bottom:1rem;">
+        <i class="fa fa-circle-info"></i>
+        Documents you submit will be reviewed and approved by the CAS Admin. You will see the status update in your document list.
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="ap-form-group">
+          <label class="ap-label">Document Title *</label>
+          <input type="text" name="title" class="ap-input" placeholder="e.g. General Assembly Activity Proposal" required>
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-label">Document Type *</label>
+          <select name="doc_type" class="ap-input">
+            {% for val, label in type_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-label">Description / Notes</label>
+          <textarea name="description" class="ap-input" rows="3" placeholder="Brief description of the document..."></textarea>
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-label">Attach File * <span style="font-size:0.72rem;color:#9ca3af;">(PDF or DOCX)</span></label>
+          <input type="file" name="file" class="ap-input" accept=".pdf,.docx,.doc,.xlsx,.pptx" required>
+          <div class="ap-input-help">Accepted: PDF, Word, Excel, PowerPoint</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit for Review</button>
+          <a href="{% url 'org_portal:document_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

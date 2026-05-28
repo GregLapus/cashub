@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CAS Hub{% endblock %} — NORSU</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/cashub.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">CH</div>
+      <div class="brand-text"><h2>CAS Hub</h2><small>NORSU — CAS Portal</small></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard' %}"><span class="nav-icon"><i class="fa fa-home"></i></span> Dashboard</a>
+      <a href="{% url 'announcements:list' %}"><span class="nav-icon"><i class="fa fa-bullhorn"></i></span> Announcements</a>
+      <a href="{% url 'events:calendar' %}"><span class="nav-icon"><i class="fa fa-calendar"></i></span> Calendar</a>
+
+      <div class="nav-section-label" style="margin-top:0.5rem;">CAS</div>
+      <a href="{% url 'organizations:list' %}"><span class="nav-icon"><i class="fa fa-users"></i></span> Organizations</a>
+      <a href="{% url 'events:list' %}"><span class="nav-icon"><i class="fa fa-flag"></i></span> Events & Activities</a>
+      <a href="{% url 'documents:list' %}"><span class="nav-icon"><i class="fa fa-folder-open"></i></span> Documents</a>
+
+      {% if request.user.is_superuser or request.user.role == "admin" %}
+      <div class="nav-section-label" style="margin-top:0.5rem;">Admin</div>
+      <a href="/admin-panel/" style="background:rgba(240,165,0,0.12);border-left-color:var(--cas-accent);color:#fff;">
+        <span class="nav-icon"><i class="fa fa-gauge-high"></i></span> <strong>Admin Control Panel</strong>
+      </a>
+      {% endif %}
+
+      <div class="nav-section-label" style="margin-top:0.5rem;">Account</div>
+      <a href="{% url 'accounts:profile' %}"><span class="nav-icon"><i class="fa fa-user-circle"></i></span> My Profile</a>
+      <a href="{% url 'accounts:logout' %}"><span class="nav-icon"><i class="fa fa-sign-out-alt"></i></span> Logout</a>
+    </div>
+    <div class="sidebar-footer">&copy; {% now "Y" %} NORSU — College of Arts &amp; Sciences</div>
+  </nav>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left" style="display:flex;align-items:center;gap:0.75rem;">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Menu"><i class="fa fa-bars"></i></button>
+        <h4>{% block page_title %}Dashboard{% endblock %}</h4>
+      </div>
+      <div class="topbar-right">
+        <div class="user-badge">
+          <div class="user-avatar">{{ request.user.full_name|first|upper|default:request.user.username|first|upper }}</div>
+          <div>
+            <div style="font-weight:600;font-size:0.82rem;">{{ request.user.get_display_name }}</div>
+            <div style="font-size:0.7rem;color:#888;">{{ request.user.student_id }} &bull; {{ request.user.get_program_display_name }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-body">
+      {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<script>
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('active');
+}
+</script>
+</body>
+</html>

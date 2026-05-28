@@ -1,0 +1,35 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Add Record{% endblock %}
+{% block page_title %}Log Financial Record — {% if org %}{{ org.name }}{% else %}CAS General Activities{% endif %}{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:finance_overview' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+  <div class="ap-card">
+    <div class="ap-card-header">
+      <h3><i class="fa fa-coins"></i> New Financial Record</h3>
+      {% if not org %}<span style="font-size:0.78rem;color:#6b7280;margin-left:0.5rem;"><i class="fa fa-building-columns"></i> College-wide / No Organization</span>{% endif %}
+    </div>
+    <div class="ap-card-body">
+      {% if not org %}
+      <div class="ap-alert ap-alert-info" style="margin-bottom:1rem;font-size:0.83rem;"><i class="fa fa-circle-info"></i> This record will be logged under <strong>CAS General Activities</strong> — not tied to any specific organization.</div>
+      {% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Type *</label>{{ form.record_type }}</div>
+          <div class="ap-form-group"><label class="ap-label">Category *</label>{{ form.category }}</div>
+        </div>
+        <div class="ap-form-group"><label class="ap-label">Amount (₱) *</label>{{ form.amount }}</div>
+        <div class="ap-form-group"><label class="ap-label">Description *</label>{{ form.description }}</div>
+        <div class="ap-form-group"><label class="ap-label">Related Event <span style="color:#9ca3af;font-weight:400;">(optional)</span></label>{{ form.event }}</div>
+        <div class="ap-form-group"><label class="ap-label">Date *</label>{{ form.date }}</div>
+        <div class="ap-form-group"><label class="ap-label">Receipt / Proof</label>{{ form.receipt }}</div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Record</button>
+          <a href="{% url 'admin_portal:finance_overview' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

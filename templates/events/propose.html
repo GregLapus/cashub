@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Propose Event{% endblock %}
+{% block page_title %}Propose Event — {{ org.name }}{% endblock %}
+{% block content %}
+<div style="max-width:720px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header"><i class="fa fa-flag"></i> New Activity / Event Proposal</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label class="form-label">Event Title *</label>{{ form.title }}</div>
+        <div class="form-group"><label class="form-label">Description *</label>{{ form.description }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="form-group"><label class="form-label">Event Date *</label>{{ form.event_date }}</div>
+          <div class="form-group"><label class="form-label">End Date (optional)</label>{{ form.end_date }}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="form-group"><label class="form-label">Start Time</label>{{ form.time_start }}</div>
+          <div class="form-group"><label class="form-label">End Time</label>{{ form.time_end }}</div>
+        </div>
+        <div class="form-group"><label class="form-label">Venue *</label>{{ form.venue }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="form-group"><label class="form-label">Estimated Budget (₱)</label>{{ form.budget }}</div>
+          <div class="form-group"><label class="form-label">Expected Participants</label>{{ form.expected_participants }}</div>
+        </div>
+        {% if form.errors %}<div class="alert alert-danger">Please correct the errors above.</div>{% endif %}
+        <div style="display:flex;gap:0.75rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit Proposal</button>
+          <a href="{% url 'organizations:detail' org.pk %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

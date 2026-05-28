@@ -1,0 +1,52 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Organizations{% endblock %}
+{% block page_title %}Organization Management{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:org_create' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> New Organization</a>
+{% endblock %}
+{% block content %}
+<div class="ap-card">
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>Organization</th><th>Abbreviation</th><th>President Account</th><th>Members</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for org in orgs %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            {% if org.logo %}<img src="{{ org.logo.url }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+            {% else %}<div class="u-avatar">{{ org.name|first }}</div>{% endif %}
+            <div>
+              <div style="font-weight:700;font-size:0.85rem;">{{ org.name }}</div>
+              <div style="font-size:0.73rem;color:#9ca3af;">{{ org.description|truncatechars:40 }}</div>
+            </div>
+          </div>
+        </td>
+        <td><strong>{{ org.abbreviation|default:"—" }}</strong></td>
+        <td>
+          {% if org.president_username %}
+          <div style="font-size:0.8rem;">
+            <div style="font-family:monospace;font-weight:700;color:#1a3a5c;">{{ org.president_username }}</div>
+            <div style="font-size:0.7rem;color:#9ca3af;">President login</div>
+          </div>
+          {% else %}
+          <span style="font-size:0.8rem;color:#9ca3af;">—</span>
+          {% endif %}
+        </td>
+        <td><span class="badge badge-student"><i class="fa fa-users"></i> {{ org.mc }}</span></td>
+        <td>{% if org.is_active %}<span class="badge badge-verified">Active</span>{% else %}<span class="badge badge-rejected">Inactive</span>{% endif %}</td>
+        <td>
+          <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+            <a href="{% url 'admin_portal:org_manage' org.pk %}" class="btn btn-primary btn-xs"><i class="fa fa-users-cog"></i> Members</a>
+            <a href="{% url 'admin_portal:org_edit' org.pk %}" class="btn btn-ghost btn-xs"><i class="fa fa-pen"></i></a>
+            <a href="{% url 'finances:list' org.pk %}" class="btn btn-ghost btn-xs"><i class="fa fa-coins"></i></a>
+            <a href="{% url 'admin_portal:org_delete' org.pk %}" class="btn btn-danger btn-xs" onclick="return confirm('Delete {{ org.name }}? This cannot be undone.')"><i class="fa fa-trash"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="ap-table-empty">No organizations yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

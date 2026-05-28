@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Review Event{% endblock %}
+{% block page_title %}Review Event Proposal{% endblock %}
+{% block content %}
+<div style="max-width:720px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header"><i class="fa fa-gavel"></i> Reviewing: {{ event.title }}</div>
+    <div class="card-body">
+      <div style="background:#f4f7fb;border-radius:10px;padding:1rem;margin-bottom:1.25rem;font-size:0.87rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+          <div><strong>Organization:</strong> {{ event.organization }}</div>
+          <div><strong>Proposed By:</strong> {{ event.proposed_by.get_full_name }}</div>
+          <div><strong>Date:</strong> {{ event.event_date|date:"M d, Y" }}</div>
+          <div><strong>Venue:</strong> {{ event.venue }}</div>
+          <div><strong>Budget:</strong> ₱{{ event.budget|floatformat:2 }}</div>
+          <div><strong>Participants:</strong> {{ event.expected_participants }}</div>
+        </div>
+        <div style="margin-top:0.75rem;"><strong>Description:</strong><p style="margin-top:0.3rem;color:#555;">{{ event.description }}</p></div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label class="form-label">Feedback / Notes (required for rejection)</label>{{ form.admin_feedback }}</div>
+        <div style="display:flex;gap:0.75rem;">
+          <button type="submit" name="action" value="approve" class="btn btn-success"><i class="fa fa-check-circle"></i> Approve Event</button>
+          <button type="submit" name="action" value="reject" class="btn btn-danger" onclick="return confirm('Reject this proposal?')"><i class="fa fa-times-circle"></i> Reject</button>
+          <a href="{% url 'events:list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

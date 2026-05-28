@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block content %}
+{% for ann in announcements %}
+<div class="card" style="margin-bottom:1rem;">
+  <div class="card-header">
+    <span>{% if ann.is_pinned %}<i class="fa fa-thumbtack" style="color:var(--cas-accent);margin-right:6px;"></i>{% endif %}{{ ann.title }}</span>
+    <span style="font-size:0.78rem;color:#888;">{{ ann.organization|default:"CAS-Wide" }} &bull; {{ ann.created_at|date:"M d, Y" }}</span>
+  </div>
+  <div class="card-body"><p style="color:#444;font-size:0.9rem;line-height:1.6;">{{ ann.content }}</p>
+    <div style="font-size:0.78rem;color:#888;margin-top:0.5rem;">Posted by {{ ann.posted_by.get_display_name }}</div>
+  </div>
+</div>
+{% empty %}<div class="card"><div class="card-body" style="text-align:center;color:#aaa;padding:2rem;"><i class="fa fa-bullhorn" style="font-size:2rem;margin-bottom:0.5rem;display:block;"></i>No announcements yet.</div></div>{% endfor %}
+{% endblock %}

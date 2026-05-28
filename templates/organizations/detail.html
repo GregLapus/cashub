@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ org.name }}{% endblock %}
+{% block page_title %}{{ org.name }}{% endblock %}
+{% block content %}
+
+<!-- Budget / Expenses Summary -->
+<div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.25rem;">
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa fa-sack-dollar"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:1.2rem;">₱{{ budget|floatformat:2 }}</div>
+      <div class="stat-label">Total Budget</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fa fa-arrow-trend-down"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:1.2rem;">₱{{ expense|floatformat:2 }}</div>
+      <div class="stat-label">Total Expenses</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon {% if balance >= 0 %}blue{% else %}red{% endif %}"><i class="fa fa-scale-balanced"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:1.2rem;color:{% if balance >= 0 %}var(--cas-success){% else %}var(--cas-danger){% endif %};">₱{{ balance|floatformat:2 }}</div>
+      <div class="stat-label">Net Balance</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:280px 1fr;gap:1.5rem;" class="org-detail-grid">
+  <div>
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:1.5rem;">
+        {% if org.logo %}<img src="{{ org.logo.url }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--cas-primary);margin-bottom:0.75rem;">
+        {% else %}<div style="width:70px;height:70px;border-radius:50%;background:var(--cas-primary);color:#fff;font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;">{{ org.abbreviation|default:org.name|first }}</div>{% endif %}
+        <h3 style="font-size:1rem;font-weight:700;color:var(--cas-primary);">{{ org.name }}</h3>
+        <div style="color:#888;font-size:0.82rem;">{{ org.abbreviation }}</div>
+        <div style="font-size:0.83rem;color:#555;margin-top:0.5rem;">{{ org.description }}</div>
+        {% if org.founded_date %}<div style="font-size:0.78rem;color:#888;margin-top:0.5rem;">Founded: {{ org.founded_date|date:"Y" }}</div>{% endif %}
+      </div>
+    </div>
+    <div style="margin-top:0.75rem;">
+      <a href="{% url 'organizations:list' %}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;"><i class="fa fa-arrow-left"></i> Back to Organizations</a>
+    </div>
+  </div>
+  <div>
+    <!-- Officers -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-header"><i class="fa fa-star"></i> Officers</div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.75rem;">
+        {% for m in members %}{% if m.role != "member" %}
+        <div style="background:#f4f7fb;border-radius:10px;padding:0.75rem;text-align:center;">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--cas-primary);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 0.4rem;font-size:0.9rem;">{{ m.user.full_name|first|upper }}</div>
+          <div style="font-size:0.82rem;font-weight:600;">{{ m.user.full_name }}</div>
+          <div style="font-size:0.72rem;color:#888;">{{ m.get_role_display }}</div>
+        </div>
+        {% endif %}{% endfor %}
+        {% if not members %}<p style="color:#aaa;font-size:0.85rem;">No officers listed.</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    <!-- All Members -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-header"><i class="fa fa-users"></i> Members ({{ members|length }})</div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Name</th><th>Student ID</th><th>Program</th><th>Year</th><th>Role</th></tr></thead>
+          <tbody>
+          {% for m in members %}
+          <tr>
+            <td>{{ m.user.full_name }}</td>
+            <td>{{ m.user.student_id }}</td>
+            <td>{{ m.user.program }}</td>
+            <td>{{ m.user.get_year_display_name }}</td>
+            <td><span class="status-badge status-approved">{{ m.get_role_display }}</span></td>
+          </tr>
+          {% empty %}<tr><td colspan="5" style="text-align:center;color:#aaa;">No members yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Recent Transactions -->
+    {% if recent_transactions %}
+    <div class="card">
+      <div class="card-header"><i class="fa fa-receipt"></i> Recent Transactions</div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+          <tbody>
+          {% for r in recent_transactions %}
+          <tr>
+            <td style="white-space:nowrap;font-size:0.8rem;">{{ r.date|date:"M d, Y" }}</td>
+            <td><span class="status-badge {% if r.record_type == 'budget' %}status-approved{% else %}status-rejected{% endif %}" style="font-size:0.7rem;">{{ r.get_record_type_display }}</span></td>
+            <td style="font-size:0.8rem;">{{ r.get_category_display }}</td>
+            <td style="font-size:0.82rem;">{{ r.description|truncatechars:45 }}</td>
+            <td style="font-weight:700;font-size:0.85rem;color:{% if r.record_type == 'budget' %}var(--cas-success){% else %}var(--cas-danger){% endif %};">{% if r.record_type == 'expense' %}-{% endif %}₱{{ r.amount|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+<style>
+@media (max-width: 768px) {
+  .org-detail-grid { grid-template-columns: 1fr !important; }
+  .stat-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+{% endblock %}

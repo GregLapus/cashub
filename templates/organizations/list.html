@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Organizations{% endblock %}
+{% block page_title %}Student Organizations{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;">
+{% for org in organizations %}
+<div class="card">
+  <div style="padding:1.5rem;text-align:center;">
+    {% if org.logo %}<img src="{{ org.logo.url }}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--cas-primary);margin-bottom:0.75rem;">
+    {% else %}<div style="width:64px;height:64px;border-radius:50%;background:var(--cas-primary);color:#fff;font-size:1.4rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;">{{ org.abbreviation|default:org.name|first }}</div>{% endif %}
+    <h3 style="font-size:0.95rem;font-weight:700;color:var(--cas-primary);">{{ org.name }}</h3>
+    <div style="color:#888;font-size:0.78rem;margin:0.25rem 0;">{{ org.abbreviation }}</div>
+    <div style="font-size:0.82rem;color:#555;margin:0.5rem 0;min-height:36px;">{{ org.description|truncatechars:70 }}</div>
+    <div style="font-size:0.78rem;color:#888;margin-bottom:0.75rem;"><i class="fa fa-users"></i> {{ org.membership_set.filter.count|default:"" }} members</div>
+    <a href="{% url 'organizations:detail' org.pk %}" class="btn btn-primary btn-sm">View Organization</a>
+  </div>
+</div>
+{% empty %}<p style="color:#aaa;">No organizations yet.</p>{% endfor %}
+</div>
+{% endblock %}

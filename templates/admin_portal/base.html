@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Portal{% endblock %} — CAS Hub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/admin_portal.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="ap-wrapper">
+  <nav class="ap-sidebar">
+    <div class="ap-brand">
+      <div class="ap-brand-icon">CH</div>
+      <div class="ap-brand-text"><h2>CAS Hub</h2><small>Admin Control Panel</small></div>
+    </div>
+    <div class="ap-nav">
+      <div class="ap-nav-label">Overview</div>
+      <a href="{% url 'admin_portal:dashboard' %}"><span class="ni"><i class="fa fa-gauge-high"></i></span> Dashboard</a>
+
+      <div class="ap-nav-label" style="margin-top:0.5rem;">Management</div>
+      <a href="{% url 'admin_portal:student_list' %}">
+        <span class="ni"><i class="fa fa-user-graduate"></i></span> Students
+        {% if pending_events_count %}<span class="ap-nav-badge">!</span>{% endif %}
+      </a>
+      <a href="{% url 'admin_portal:org_list' %}"><span class="ni"><i class="fa fa-building"></i></span> Organizations</a>
+      <a href="{% url 'admin_portal:event_list' %}">
+        <span class="ni"><i class="fa fa-flag"></i></span> Events
+        {% if pending_events_count %}<span class="ap-nav-badge">{{ pending_events_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'admin_portal:finance_overview' %}"><span class="ni"><i class="fa fa-coins"></i></span> Finances</a>
+      <a href="{% url 'admin_portal:document_list' %}"><span class="ni"><i class="fa fa-folder-open"></i></span> Documents</a>
+      <a href="{% url 'admin_portal:announcement_list' %}"><span class="ni"><i class="fa fa-bullhorn"></i></span> Announcements</a>
+      <a href="{% url 'admin_portal:org_document_list' %}">
+        <span class="ni"><i class="fa fa-file-lines"></i></span> Org Documents
+        {% if pending_org_docs_count %}<span class="ap-nav-badge">{{ pending_org_docs_count }}</span>{% endif %}
+      </a>
+
+      <div class="ap-nav-label" style="margin-top:0.5rem;">System</div>
+      <a href="{% url 'admin_portal:audit_log' %}"><span class="ni"><i class="fa fa-shield-halved"></i></span> Audit Log</a>
+
+      <div class="ap-nav-label" style="margin-top:0.5rem;">Navigation</div>
+      <!--<a href="{% url 'dashboard' %}"><span class="ni"><i class="fa fa-arrow-left"></i></span> Student Portal</a>-->
+      <a href="{% url 'accounts:logout' %}"><span class="ni"><i class="fa fa-right-from-bracket"></i></span> Logout</a>
+    </div>
+    <div class="ap-sidebar-footer">{{ request.user.get_display_name }}<br>&copy; {% now "Y" %} NORSU — CAS</div>
+  </nav>
+
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <button class="ap-hamburger" id="apHamburger" onclick="toggleApSidebar()" aria-label="Menu"><i class="fa fa-bars"></i></button>
+        <div class="ap-topbar-title">{% block page_title %}Dashboard{% endblock %}{% block page_subtitle %}{% endblock %}</div>
+      </div>
+      <div class="ap-topbar-right">
+        {% block topbar_actions %}{% endblock %}
+        <div class="ap-user-chip">
+          <div class="ap-avatar">{{ request.user.get_display_name|first|upper }}</div>
+          <span>{{ request.user.get_display_name }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="ap-body">
+      {% for message in messages %}
+      <div class="ap-alert ap-alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+        <i class="fa fa-circle-info"></i> {{ message }}
+      </div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% block extra_js %}{% endblock %}
+<div class="ap-sidebar-overlay" id="apOverlay" onclick="toggleApSidebar()"></div>
+<script>
+function toggleApSidebar() {
+  document.querySelector('.ap-sidebar').classList.toggle('open');
+  document.getElementById('apOverlay').classList.toggle('active');
+}
+</script>
+</body>
+</html>

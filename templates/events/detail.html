@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block page_title %}Event Detail{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;" class="event-detail-grid">
+  <div>
+    <div class="card">
+      <div class="card-header" style="justify-content:space-between;">
+        <span>{{ event.title }}</span>
+        <span class="status-badge status-{{ event.status }}">{{ event.get_status_display }}</span>
+      </div>
+      <div class="card-body">
+        <p style="color:#555;margin-bottom:1rem;">{{ event.description }}</p>
+        {% if event.admin_feedback %}
+        <div class="alert alert-{% if event.status == 'approved' %}success{% else %}warning{% endif %}">
+          <strong>Admin Feedback:</strong> {{ event.admin_feedback }}
+          {% if event.reviewed_by %}<br><small>— {{ event.reviewed_by.get_full_name }}, {{ event.reviewed_at|date:"M d, Y" }}</small>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if attendance_files %}
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-header"><i class="fa fa-clipboard-list"></i> Attendance Sheet{% if attendance_files|length > 1 %}s{% endif %}</div>
+      <div class="card-body" style="padding:0;">
+        {% for att in attendance_files %}
+        <div style="padding:1rem 1.25rem;{% if not forloop.last %}border-bottom:1px solid #f0f2f5;{% endif %}">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <div style="font-weight:600;font-size:0.88rem;"><i class="fa fa-{% if att.is_pdf %}file-pdf{% else %}file-word{% endif %}" style="color:{% if att.is_pdf %}#dc2626{% else %}#2563eb{% endif %};margin-right:0.4rem;"></i>{{ att.label|default:att.file.name }}</div>
+              <div style="font-size:0.73rem;color:#888;margin-top:0.2rem;">Uploaded {{ att.uploaded_at|date:"M d, Y" }}</div>
+            </div>
+            <a href="{{ att.file.url }}" target="_blank" class="btn btn-sm btn-secondary"><i class="fa fa-eye"></i> View</a>
+          </div>
+          {% if att.is_pdf %}
+          <div style="margin-top:0.75rem;border:1px solid #e5eaf1;border-radius:8px;overflow:hidden;">
+            <iframe src="{{ att.file.url }}" style="width:100%;height:600px;border:none;display:block;" title="{{ att.label }}"></iframe>
+          </div>
+          {% else %}
+          <div style="margin-top:0.75rem;background:#f4f7fb;border-radius:8px;padding:0.75rem;font-size:0.82rem;color:#555;">
+            <i class="fa fa-info-circle" style="color:var(--cas-secondary);"></i>
+            This is a Word document. <a href="{{ att.file.url }}" class="btn btn-sm btn-primary" style="margin-left:0.5rem;"><i class="fa fa-download"></i> Download to View</a>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div class="card">
+      <div class="card-header">Event Details</div>
+      <div class="card-body">
+        <div style="font-size:0.85rem;display:flex;flex-direction:column;gap:0.6rem;">
+          <div><i class="fa fa-building" style="color:var(--cas-primary);width:18px;"></i> <strong>{% if event.organization %}{{ event.organization }}{% else %}<span style="color:#6b7280;font-style:italic;">CAS General Activity</span>{% endif %}</strong></div>
+          <div><i class="fa fa-calendar" style="color:var(--cas-primary);width:18px;"></i> {{ event.event_date|date:"M d, Y" }}{% if event.end_date %} – {{ event.end_date|date:"M d, Y" }}{% endif %}</div>
+          {% if event.time_start %}<div><i class="fa fa-clock" style="color:var(--cas-primary);width:18px;"></i> {{ event.time_start|time:"g:i A" }}{% if event.time_end %} – {{ event.time_end|time:"g:i A" }}{% endif %}</div>{% endif %}
+          <div><i class="fa fa-map-marker-alt" style="color:var(--cas-primary);width:18px;"></i> {{ event.venue }}</div>
+          <div><i class="fa fa-peso-sign" style="color:var(--cas-primary);width:18px;"></i> ₱{{ event.budget|floatformat:2 }}</div>
+          <div><i class="fa fa-users" style="color:var(--cas-primary);width:18px;"></i> {{ event.expected_participants }} expected</div>
+          <div><i class="fa fa-user" style="color:var(--cas-primary);width:18px;"></i> {{ event.proposed_by.get_full_name }}</div>
+          <div><i class="fa fa-clock" style="color:var(--cas-primary);width:18px;"></i> Submitted {{ event.created_at|date:"M d, Y" }}</div>
+        </div>
+      </div>
+    </div>
+    <a href="{% url 'events:list' %}" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Back to Events</a>
+  </div>
+</div>
+<style>
+@media (max-width: 768px) {
+  .event-detail-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Post Announcement{% endblock %}
+{% block page_title %}Post Announcement{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header"><i class="fa fa-bullhorn"></i> New Announcement</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label class="form-label">Title *</label>{{ form.title }}</div>
+        <div class="form-group"><label class="form-label">Content *</label>{{ form.content }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="form-group"><label class="form-label">Organization (optional)</label>{{ form.organization }}</div>
+          <div class="form-group"><label class="form-label">Audience</label>{{ form.audience }}</div>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;"><label style="margin:0;font-size:0.85rem;">{{ form.is_pinned }} Pin this announcement</label></div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Post</button>
+          <a href="{% url 'announcements:list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Upload Document{% endblock %}
+{% block page_title %}Upload Document{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:document_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-upload"></i> Upload New Document</h3></div>
+    <div class="ap-card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="ap-form-group"><label class="ap-label">Title *</label>{{ form.title }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Document Type *</label>{{ form.doc_type }}</div>
+          <div class="ap-form-group"><label class="ap-label">Organization</label>{{ form.organization }}</div>
+        </div>
+        <div class="ap-form-group"><label class="ap-label">Description</label>{{ form.description }}</div>
+        <div class="ap-form-group"><label class="ap-label">File *</label>{{ form.file }}</div>
+        <div class="ap-form-group" style="display:flex;align-items:center;gap:0.5rem;"><label style="margin:0;font-size:0.85rem;display:flex;align-items:center;gap:0.4rem;">{{ form.is_public }} Make this document visible to all students</label></div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-upload"></i> Upload</button>
+          <a href="{% url 'admin_portal:document_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Delete Organization{% endblock %}
+{% block page_title %}Delete Organization{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:org_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>
+{% endblock %}
+{% block content %}
+<div style="max-width:520px;margin:0 auto;">
+  <div class="ap-card" style="border:2px solid #fee2e2;">
+    <div class="ap-card-header" style="background:#fff5f5;">
+      <h3 style="color:#991b1b;"><i class="fa fa-triangle-exclamation"></i> Confirm Organization Deletion</h3>
+    </div>
+    <div class="ap-card-body">
+      <div class="ap-alert ap-alert-danger" style="margin-bottom:1.25rem;">
+        <i class="fa fa-exclamation-circle"></i>
+        This action <strong>cannot be undone</strong>. Deleting this organization will also permanently delete the president's login account.
+      </div>
+
+      <div style="background:#f9fafb;border-radius:10px;padding:1rem;margin-bottom:1.25rem;">
+        <div style="font-size:0.78rem;color:#9ca3af;margin-bottom:0.5rem;">Organization to be deleted:</div>
+        <div style="font-size:1rem;font-weight:800;color:#111827;">{{ org.name }}</div>
+        {% if org.abbreviation %}<div style="font-size:0.82rem;color:#6b7280;">{{ org.abbreviation }}</div>{% endif %}
+        {% if org.president_account %}
+        <div style="margin-top:0.75rem;font-size:0.82rem;color:#6b7280;">
+          <i class="fa fa-user"></i> President account: <strong>{{ org.president_username }}</strong> will also be deleted.
+        </div>
+        {% endif %}
+      </div>
+
+      <form method="post" style="display:flex;gap:0.75rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i> Yes, Delete Permanently</button>
+        <a href="{% url 'admin_portal:org_list' %}" class="btn btn-ghost">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

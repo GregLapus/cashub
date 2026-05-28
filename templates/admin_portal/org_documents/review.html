@@ -1,0 +1,72 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Review Document{% endblock %}
+{% block page_title %}Review Organization Document{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:org_document_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>
+{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;">
+  <div>
+    <div class="ap-card" style="margin-bottom:1rem;">
+      <div class="ap-card-header">
+        <h3>{{ doc.title }}</h3>
+        <span class="badge badge-{{ doc.status }}">{{ doc.get_status_display }}</span>
+      </div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <tbody>
+            <tr><td style="color:#6b7280;width:160px;">Organization</td><td><strong>{{ doc.organization.name }}</strong></td></tr>
+            <tr><td style="color:#6b7280;">Submitted By</td><td>{{ doc.submitted_by.get_display_name }}</td></tr>
+            <tr><td style="color:#6b7280;">Document Type</td><td>{{ doc.get_doc_type_display }}</td></tr>
+            <tr><td style="color:#6b7280;">Submitted</td><td>{{ doc.submitted_at|date:"M d, Y H:i" }}</td></tr>
+            {% if doc.description %}<tr><td style="color:#6b7280;">Description</td><td>{{ doc.description }}</td></tr>{% endif %}
+            {% if doc.admin_remarks %}<tr><td style="color:#6b7280;">Admin Remarks</td><td style="color:#d97706;">{{ doc.admin_remarks }}</td></tr>{% endif %}
+            {% if doc.reviewed_by %}<tr><td style="color:#6b7280;">Reviewed By</td><td>{{ doc.reviewed_by.get_display_name }} on {{ doc.reviewed_at|date:"M d, Y" }}</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- File Preview -->
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-file"></i> Attached File</h3></div>
+      <div class="ap-card-body">
+        {% with fname=doc.file.name %}
+        {% if ".pdf" in fname or ".PDF" in fname %}
+        <iframe src="{{ doc.file.url }}" style="width:100%;height:500px;border:1px solid #e5e7eb;border-radius:8px;"></iframe>
+        {% else %}
+        <div style="padding:1.5rem;background:#f4f7fb;border-radius:10px;text-align:center;">
+          <i class="fa fa-file-word" style="font-size:3rem;color:#2563eb;margin-bottom:0.75rem;display:block;"></i>
+          <div style="font-weight:600;">{{ doc.title }}</div>
+          <div style="font-size:0.8rem;color:#888;margin-top:0.25rem;">Word / Office Document</div>
+        </div>
+        {% endif %}
+        {% endwith %}
+        <div style="margin-top:0.75rem;">
+          <a href="{{ doc.file.url }}" target="_blank" download class="btn btn-primary btn-sm"><i class="fa fa-download"></i> Download File</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-gavel"></i> Review Decision</h3></div>
+      <div class="ap-card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="ap-form-group">
+            <label class="ap-label">Remarks / Feedback</label>
+            <textarea name="remarks" class="ap-input" rows="4" placeholder="Write feedback or remarks...">{{ doc.admin_remarks }}</textarea>
+            <div class="ap-input-help">Optional for approval. Recommended for rejection.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <button type="submit" name="action" value="approve" class="btn btn-success" style="justify-content:center;"><i class="fa fa-circle-check"></i> Approve Document</button>
+            <button type="submit" name="action" value="reject" class="btn btn-danger" style="justify-content:center;" onclick="return confirm('Reject this document?')"><i class="fa fa-circle-xmark"></i> Reject Document</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

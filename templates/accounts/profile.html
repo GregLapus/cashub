@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div style="max-width:560px;">
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:2rem;">
+      <div style="width:80px;height:80px;border-radius:50%;background:var(--cas-primary);color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">{{ request.user.full_name|first|upper }}</div>
+      <h2 style="font-size:1.2rem;font-weight:800;">{{ request.user.full_name }}</h2>
+      <div style="color:#888;font-size:0.85rem;margin:0.3rem 0;">Student ID: <strong>{{ request.user.student_id }}</strong></div>
+      <div style="color:#888;font-size:0.85rem;">{{ request.user.get_program_display_name }}</div>
+      <div style="color:#888;font-size:0.85rem;">{{ request.user.get_year_display_name }}</div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #eee;font-size:0.82rem;color:#aaa;">
+        To update your profile information, contact the CAS Admin.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

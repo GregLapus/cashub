@@ -1,0 +1,49 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Events{% endblock %}
+{% block page_title %}Event Management{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:event_add' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add Event</a>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <div class="ap-filter-chips">
+    <a href="{% url 'admin_portal:event_list' %}" class="ap-chip {% if not status_filter %}active{% endif %}">All</a>
+    <a href="?status=pending" class="ap-chip {% if status_filter == 'pending' %}active{% endif %}">Pending Review</a>
+    <a href="?status=approved" class="ap-chip {% if status_filter == 'approved' %}active{% endif %}">Approved</a>
+    <a href="?status=rejected" class="ap-chip {% if status_filter == 'rejected' %}active{% endif %}">Rejected</a>
+    <a href="?status=completed" class="ap-chip {% if status_filter == 'completed' %}active{% endif %}">Completed</a>
+  </div>
+</div>
+<div class="ap-card">
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>Event</th><th>Organization</th><th>Date</th><th>Venue</th><th>Budget</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+      <tr>
+        <td>
+          <div style="font-weight:700;font-size:0.85rem;">{{ event.title }}</div>
+          <div style="font-size:0.73rem;color:#9ca3af;">{{ event.created_at|date:"M d, Y" }}</div>
+        </td>
+        <td style="font-size:0.82rem;">{% if event.organization %}{{ event.organization }}{% else %}<span style="color:#9ca3af;font-style:italic;">CAS General</span>{% endif %}</td>
+        <td style="font-size:0.82rem;white-space:nowrap;">{{ event.event_date|date:"M d, Y" }}</td>
+        <td style="font-size:0.82rem;">{{ event.venue }}</td>
+        <td style="font-weight:600;font-size:0.82rem;">₱{{ event.budget|floatformat:2 }}</td>
+        <td><span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span></td>
+        <td>
+          <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+            <a href="{% url 'admin_portal:event_review' event.pk %}" class="btn {% if event.status == 'pending' %}btn-warning{% else %}btn-ghost{% endif %} btn-xs"><i class="fa fa-{% if event.status == 'pending' %}gavel{% else %}eye{% endif %}"></i> {% if event.status == 'pending' %}Review{% else %}View{% endif %}</a>
+            <a href="{% url 'admin_portal:event_edit' event.pk %}" class="btn btn-primary btn-xs"><i class="fa fa-pen"></i></a>
+            <form method="post" action="{% url 'admin_portal:event_delete' event.pk %}" onsubmit="return confirm('Delete event: {{ event.title }}?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="ap-table-empty">No events found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

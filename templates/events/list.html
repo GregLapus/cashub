@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block page_title %}Events & Activities{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><span><i class="fa fa-flag"></i> Approved Events & Activities</span><a href="{% url 'events:calendar' %}" class="btn btn-sm btn-secondary"><i class="fa fa-calendar"></i> Calendar View</a></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Event</th><th>Organization</th><th>Date</th><th>Venue</th><th>Participants</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+      <tr class="clickable-row" data-href="{% url 'events:detail' event.pk %}" style="cursor:pointer;">
+        <td>
+          <div style="font-weight:600;">{{ event.title }}</div>
+          <div style="font-size:0.77rem;color:#888;">{{ event.description|truncatechars:60 }}</div>
+        </td>
+        <td>{% if event.organization %}{{ event.organization }}{% else %}<span style="color:#9ca3af;font-style:italic;">CAS General</span>{% endif %}</td>
+        <td style="white-space:nowrap;">
+          {{ event.event_date|date:"M d, Y" }}
+          {% if event.end_date %}<br><small style="color:#888;">to {{ event.end_date|date:"M d, Y" }}</small>{% endif %}
+        </td>
+        <td>{{ event.venue }}</td>
+        <td style="text-align:center;">{{ event.expected_participants }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" style="text-align:center;color:#aaa;padding:2rem;">No events yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.clickable-row').forEach(row => {
+  row.addEventListener('click', () => { window.location.href = row.dataset.href; });
+});
+</script>
+{% endblock %}

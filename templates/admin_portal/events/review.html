@@ -1,0 +1,118 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Review Event{% endblock %}
+{% block page_title %}Review Event Proposal{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:event_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back to Events</a>{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;" class="review-grid">
+  <div>
+    <div class="ap-card">
+      <div class="ap-card-header">
+        <h3>{{ event.title }}</h3>
+        <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
+      </div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <tbody>
+            <tr><td style="color:#6b7280;width:180px;">Organization</td><td><strong>{% if event.organization %}{{ event.organization }}{% else %}<span style="color:#6b7280;font-style:italic;">CAS General Activity</span>{% endif %}</strong></td></tr>
+            <tr><td style="color:#6b7280;">Event Date</td><td>{{ event.event_date|date:"F d, Y" }}{% if event.end_date %} — {{ event.end_date|date:"F d, Y" }}{% endif %}</td></tr>
+            {% if event.time_start %}<tr><td style="color:#6b7280;">Time</td><td>{{ event.time_start|time:"g:i A" }}{% if event.time_end %} — {{ event.time_end|time:"g:i A" }}{% endif %}</td></tr>{% endif %}
+            <tr><td style="color:#6b7280;">Venue</td><td>{{ event.venue }}</td></tr>
+            <tr><td style="color:#6b7280;">Budget</td><td><strong>₱{{ event.budget|floatformat:2 }}</strong></td></tr>
+            <tr><td style="color:#6b7280;">Participants</td><td>{{ event.expected_participants }}</td></tr>
+            <tr><td style="color:#6b7280;">Submitted</td><td>{{ event.created_at|date:"M d, Y H:i" }}</td></tr>
+            {% if event.admin_feedback %}
+            <tr><td style="color:#6b7280;">Feedback</td><td style="color:#d97706;">{{ event.admin_feedback }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ap-card" style="margin-top:1rem;">
+      <div class="ap-card-header"><h3><i class="fa fa-align-left"></i> Description</h3></div>
+      <div class="ap-card-body"><p style="font-size:0.88rem;color:#374151;line-height:1.7;">{{ event.description }}</p></div>
+    </div>
+
+    <!-- Attendance Upload Section -->
+    <div class="ap-card" style="margin-top:1rem;">
+      <div class="ap-card-header"><h3><i class="fa fa-clipboard-list"></i> Attendance Files</h3></div>
+      <div class="ap-card-body">
+        {% if attendance_files %}
+        <div style="margin-bottom:1rem;">
+          {% for att in attendance_files %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.6rem 0.75rem;background:#f8fafc;border-radius:8px;margin-bottom:0.5rem;border:1px solid #e5e7eb;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <i class="fa fa-{% if att.is_pdf %}file-pdf{% else %}file-word{% endif %}" style="color:{% if att.is_pdf %}#dc2626{% else %}#2563eb{% endif %};font-size:1.1rem;"></i>
+              <div>
+                <div style="font-size:0.84rem;font-weight:600;">{{ att.label|default:att.file.name }}</div>
+                <div style="font-size:0.71rem;color:#9ca3af;">Uploaded {{ att.uploaded_at|date:"M d, Y" }}</div>
+              </div>
+            </div>
+            <a href="{{ att.file.url }}" target="_blank" class="btn btn-ghost btn-xs"><i class="fa fa-eye"></i> View</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="font-size:0.85rem;color:#9ca3af;margin-bottom:1rem;">No attendance files uploaded yet.</p>
+        {% endif %}
+
+        {% if can_upload_attendance %}
+        <form method="post" enctype="multipart/form-data" action="{% url 'admin_portal:event_attendance_upload' event.pk %}">
+          {% csrf_token %}
+          <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <div>
+              <label class="ap-label" style="font-size:0.8rem;">Label (optional)</label>
+              <input type="text" name="label" class="ap-input" placeholder="e.g. Day 1 Attendance" style="margin-top:0.25rem;">
+            </div>
+            <div>
+              <label class="ap-label" style="font-size:0.8rem;">File (PDF or DOCX)</label>
+              <input type="file" name="attendance_file" class="ap-input" accept=".pdf,.docx,.doc" style="margin-top:0.25rem;padding:0.45rem;">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-upload"></i> Upload Attendance</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="ap-alert ap-alert-info" style="font-size:0.82rem;margin-top:0.5rem;">
+          <i class="fa fa-lock"></i> Attendance upload is only available <strong>on or after the event date</strong> ({{ event.event_date|date:"F d, Y" }}). Come back then to upload the attendance sheet.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    {% if event.status == 'pending' %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-gavel"></i> Decision</h3></div>
+      <div class="ap-card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="ap-form-group">
+            <label class="ap-label">Feedback / Notes</label>
+            <textarea name="feedback" class="ap-input" rows="4" placeholder="Write feedback or reason for rejection..."></textarea>
+            <div class="ap-input-help">Optional for approval. Required for rejection.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <button type="submit" name="action" value="approve" class="btn btn-success" style="justify-content:center;"><i class="fa fa-circle-check"></i> Approve Event</button>
+            <button type="submit" name="action" value="reject" class="btn btn-danger" style="justify-content:center;" onclick="return confirm('Reject this event?')"><i class="fa fa-circle-xmark"></i> Reject Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h3>Status</h3></div>
+      <div class="ap-card-body">
+        <p style="font-size:0.87rem;color:#6b7280;">This event has already been <strong>{{ event.get_status_display }}</strong>.</p>
+        {% if event.reviewed_by %}<p style="font-size:0.82rem;color:#9ca3af;margin-top:0.5rem;">Reviewed by {{ event.reviewed_by.get_display_name }} on {{ event.reviewed_at|date:"M d, Y" }}</p>{% endif %}
+        <div style="margin-top:1rem;">
+          <a href="{% url 'admin_portal:event_edit' event.pk %}" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;"><i class="fa fa-pen"></i> Edit Event</a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+<style>
+@media (max-width: 768px) { .review-grid { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}

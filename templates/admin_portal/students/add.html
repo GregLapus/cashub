@@ -1,0 +1,40 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Add Student{% endblock %}
+{% block page_title %}Add New Student{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:student_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<div style="max-width:620px;">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-user-plus"></i> Student Information</h3></div>
+    <div class="ap-card-body">
+      <div class="ap-alert ap-alert-info" style="margin-bottom:1rem;"><i class="fa fa-circle-info"></i> Default password = Student ID. Students log in using their Student ID, not a username.</div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="ap-form-group"><label class="ap-label">Student ID *</label><input type="text" name="student_id" class="ap-input" placeholder="e.g. 202300399" value="{{ post.student_id|default:'' }}" required><div class="ap-input-help">Used as login credential and default password.</div></div>
+        <div class="ap-form-group"><label class="ap-label">Full Name *</label><input type="text" name="full_name" class="ap-input" placeholder="e.g. Jayson P. Francisco" value="{{ post.full_name|default:'' }}" required></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group">
+            <label class="ap-label">Year Level *</label>
+            <select name="year_level" class="ap-input" required>
+              <option value="">-- Select --</option>
+              {% for val, label in year_choices %}<option value="{{ val }}" {% if post.year_level == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ap-form-group">
+            <label class="ap-label">Program *</label>
+            <select name="program" class="ap-input" required>
+              <option value="">-- Select --</option>
+              {% for code, name in program_choices %}<option value="{{ code }}" {% if post.program == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ap-form-group"><label class="ap-label">Custom Password <span style="color:#9ca3af;font-weight:400;">(optional)</span></label><input type="text" name="password" class="ap-input" placeholder="Leave blank to use Student ID as password"></div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-user-plus"></i> Add Student</button>
+          <a href="{% url 'admin_portal:student_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

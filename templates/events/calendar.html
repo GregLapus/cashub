@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block page_title %}Events Calendar{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:1rem;">
+  <div class="card-header"><i class="fa fa-calendar-alt"></i> All Approved Events & Activities (Past & Upcoming)</div>
+  <div class="card-body">
+    <p style="font-size:0.85rem;color:#888;">Showing all events from all CAS organizations. Past events are shown for reference.</p>
+  </div>
+</div>
+{% regroup events by event_date|date:"F Y" as events_by_month %}
+{% for month_group in events_by_month %}
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-header" style="background:var(--cas-primary);color:#fff;">
+    <span><i class="fa fa-calendar"></i> {{ month_group.grouper }}</span>
+    <span style="font-size:0.78rem;opacity:0.7;">{{ month_group.list|length }} event(s)</span>
+  </div>
+  <div class="card-body">
+    {% for event in month_group.list %}
+    <div style="display:flex;gap:0.75rem;align-items:flex-start;padding:0.7rem 0;border-bottom:1px solid #f0f2f5;">
+      <div style="background:{% if event.event_date < today %}#9ca3af{% else %}var(--cas-primary){% endif %};color:#fff;border-radius:8px;padding:0.3rem 0.6rem;text-align:center;min-width:44px;flex-shrink:0;">
+        <div style="font-size:1rem;font-weight:900;line-height:1;">{{ event.event_date|date:"d" }}</div>
+        <div style="font-size:0.58rem;text-transform:uppercase;">{{ event.event_date|date:"D" }}</div>
+      </div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:0.88rem;">{{ event.title }}</div>
+        <div style="font-size:0.78rem;color:#888;margin:0.2rem 0;">
+          <i class="fa fa-building"></i> {{ event.organization }}
+          &bull; <i class="fa fa-map-marker-alt"></i> {{ event.venue }}
+          {% if event.time_start %}&bull; <i class="fa fa-clock"></i> {{ event.time_start|time:"g:i A" }}{% endif %}
+        </div>
+        <div style="font-size:0.78rem;color:#555;">{{ event.description|truncatechars:80 }}</div>
+      </div>
+      {% if event.event_date < today %}
+      <span style="font-size:0.7rem;color:#9ca3af;background:#f3f4f6;padding:2px 8px;border-radius:20px;white-space:nowrap;">Past</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="card-body" style="text-align:center;color:#aaa;padding:2rem;"><i class="fa fa-calendar-xmark" style="font-size:2rem;margin-bottom:0.5rem;display:block;"></i>No events yet.</div></div>
+{% endfor %}
+{% endblock %}

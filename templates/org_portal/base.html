@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Org Portal{% endblock %} — CAS Hub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/admin_portal.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --ap-primary: #065f46; --ap-secondary: #059669; --ap-accent: #34d399; --ap-sidebar: #022c22; --ap-sidebar-hover: rgba(255,255,255,0.07); }
+    .op-role-chip { display:inline-flex;align-items:center;gap:0.35rem;background:rgba(52,211,153,0.18);color:#34d399;font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px; }
+  </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="apOverlay" onclick="closeApSidebar()"></div>
+<div class="ap-wrapper">
+  <nav class="ap-sidebar" id="apSidebar">
+    <div class="ap-brand">
+      <div class="ap-brand-icon" style="background:#065f46;">{{ request.user.president_of.abbreviation|default:"OP" }}</div>
+      <div class="ap-brand-text">
+        <h2>{{ request.user.president_of.name|truncatechars:22 }}</h2>
+        <small>Organization Portal</small>
+      </div>
+      <button class="ap-sidebar-close" onclick="closeApSidebar()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="ap-nav">
+      <div class="ap-nav-label">Overview</div>
+      <a href="{% url 'org_portal:dashboard' %}"><span class="ni"><i class="fa fa-gauge-high"></i></span> Dashboard</a>
+
+      <div class="ap-nav-label" style="margin-top:0.5rem;">Organization</div>
+      <a href="{% url 'org_portal:document_list' %}">
+        <span class="ni"><i class="fa fa-file-lines"></i></span> Activity Documents
+        {% if pending_org_docs %}<span class="ap-nav-badge" style="background:#059669;">{{ pending_org_docs }}</span>{% endif %}
+      </a>
+      <a href="{% url 'org_portal:member_list' %}"><span class="ni"><i class="fa fa-users"></i></span> Members</a>
+      <a href="{% url 'org_portal:finance_view' %}"><span class="ni"><i class="fa fa-coins"></i></span> Finances</a>
+      <a href="{% url 'org_portal:event_list' %}"><span class="ni"><i class="fa fa-flag"></i></span> Events</a>
+
+      <div class="ap-nav-label" style="margin-top:0.5rem;">Account</div>
+      <a href="{% url 'accounts:logout' %}"><span class="ni"><i class="fa fa-right-from-bracket"></i></span> Logout</a>
+    </div>
+    <div class="ap-sidebar-footer">
+      <div class="op-role-chip"><i class="fa fa-crown"></i> Organization President</div><br>
+      {{ request.user.get_display_name }}<br>
+      &copy; {% now "Y" %} NORSU — CAS
+    </div>
+  </nav>
+
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-topbar-title">
+        <button class="ap-hamburger" onclick="openApSidebar()"><i class="fa fa-bars"></i></button>
+        {% block page_title %}Dashboard{% endblock %}
+      </div>
+      <div class="ap-topbar-right">
+        {% block topbar_actions %}{% endblock %}
+        <div class="ap-user-chip">
+          <div class="ap-avatar" style="background:#065f46;">{{ request.user.get_display_name|first|upper }}</div>
+          <span class="ap-user-name">{{ request.user.get_display_name }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="ap-body">
+      {% for message in messages %}
+      <div class="ap-alert ap-alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+        <i class="fa fa-circle-info"></i> {{ message }}
+      </div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+<script>
+function openApSidebar(){document.getElementById('apSidebar').classList.add('open');document.getElementById('apOverlay').classList.add('active');}
+function closeApSidebar(){document.getElementById('apSidebar').classList.remove('open');document.getElementById('apOverlay').classList.remove('active');}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

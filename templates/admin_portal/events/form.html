@@ -1,0 +1,43 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Add Event{% endblock %}
+{% block page_title %}Add New Event / Activity{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:event_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<div style="max-width:720px;">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-flag"></i> Event / Activity Details</h3></div>
+    <div class="ap-card-body">
+      <div class="ap-alert ap-alert-info" style="margin-bottom:1rem;"><i class="fa fa-circle-info"></i> Events added by admin are automatically <strong>approved</strong> and visible to all students.</div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="ap-form-group">
+          <label class="ap-label">Organization <span style="color:#9ca3af;font-weight:400;">(optional — leave blank for CAS general activities)</span></label>
+          {{ form.organization }}
+          {% if form.organization.errors %}<div style="color:red;font-size:0.75rem;">{{ form.organization.errors }}</div>{% endif %}
+          <div class="ap-input-help" style="margin-top:0.3rem;"><i class="fa fa-circle-info" style="color:#6b7280;"></i> Leave unselected if this is a college-wide activity with no specific organization.</div>
+        </div>
+        <div class="ap-form-group"><label class="ap-label">Event Title *</label>{{ form.title }}</div>
+        <div class="ap-form-group"><label class="ap-label">Description *</label>{{ form.description }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Event Date *</label>{{ form.event_date }}</div>
+          <div class="ap-form-group"><label class="ap-label">End Date <span style="color:#9ca3af;font-weight:400;">(optional)</span></label>{{ form.end_date }}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Start Time</label>{{ form.time_start }}</div>
+          <div class="ap-form-group"><label class="ap-label">End Time</label>{{ form.time_end }}</div>
+        </div>
+        <div class="ap-form-group"><label class="ap-label">Venue *</label>{{ form.venue }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Estimated Budget (₱)</label>{{ form.budget }}</div>
+          <div class="ap-form-group"><label class="ap-label">Expected Participants</label>{{ form.expected_participants }}</div>
+        </div>
+        {% if form.errors %}<div class="ap-alert ap-alert-danger">Please fix the errors above.</div>{% endif %}
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-check-circle"></i> Add & Approve Event</button>
+          <a href="{% url 'admin_portal:event_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

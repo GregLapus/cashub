@@ -1,0 +1,84 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Manage Members — {{ org.name }}{% endblock %}
+{% block page_title %}{{ org.name }} — Members{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:org_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back to Orgs</a>
+<a href="{% url 'admin_portal:org_edit' org.pk %}" class="btn btn-ghost btn-sm"><i class="fa fa-pen"></i> Edit Org</a>
+{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:320px 1fr;gap:1.5rem;">
+
+  <!-- Add Member Panel -->
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-user-plus"></i> Add Member</h3></div>
+    <div class="ap-card-body">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_member">
+        <div class="ap-form-group">
+          <label class="ap-label">Student ID *</label>
+          <input type="text" name="student_id" class="ap-input" placeholder="e.g. 202300399" required>
+          <div class="ap-input-help">Student must be active in the system.</div>
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-label">Role *</label>
+          <select name="role" class="ap-input">
+            {% for val, label in role_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fa fa-user-plus"></i> Add Member</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Members Table -->
+  <div class="ap-card">
+    <div class="ap-card-header">
+      <h3><i class="fa fa-users"></i> Current Members ({{ members|length }})</h3>
+    </div>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>Name</th><th>Student ID</th><th>Program</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for m in members %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div class="u-avatar">{{ m.user.full_name|first|upper }}</div>
+              <strong style="font-size:0.85rem;">{{ m.user.full_name }}</strong>
+            </div>
+          </td>
+          <td style="font-size:0.82rem;">{{ m.user.student_id }}</td>
+          <td><span class="badge badge-student">{{ m.user.program }}</span></td>
+          <td>
+            <form method="post" style="display:flex;align-items:center;gap:0.4rem;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update_role">
+              <input type="hidden" name="member_id" value="{{ m.id }}">
+              <select name="role" class="ap-input" style="width:auto;font-size:0.78rem;padding:0.3rem 0.5rem;" onchange="this.form.submit()">
+                {% for val, label in role_choices %}
+                <option value="{{ val }}" {% if val == m.role %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td>
+            <form method="post" onsubmit="return confirm('Remove {{ m.user.full_name }} from {{ org.name }}?')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="remove_member">
+              <input type="hidden" name="member_id" value="{{ m.id }}">
+              <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i> Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="ap-table-empty"><i class="fa fa-users" style="font-size:1.5rem;display:block;margin-bottom:0.5rem;"></i>No members yet. Add one using the form.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

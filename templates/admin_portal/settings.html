@@ -1,0 +1,64 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block content %}
+<div style="max-width:700px;display:flex;flex-direction:column;gap:1.25rem;">
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-circle-info"></i> System Information</h3></div>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <tbody>
+          <tr><td style="color:#6b7280;width:200px;">System Name</td><td><strong>CAS Hub — Student Organization Management Portal</strong></td></tr>
+          <tr><td style="color:#6b7280;">Institution</td><td>Negros Oriental State University — College of Arts &amp; Sciences</td></tr>
+          <tr><td style="color:#6b7280;">Version</td><td><span class="badge badge-approved">v2.0</span></td></tr>
+          <tr><td style="color:#6b7280;">Framework</td><td>Django 4.2 / Python 3.13</td></tr>
+          <tr><td style="color:#6b7280;">Database</td><td>SQLite (development) / PostgreSQL (production)</td></tr>
+          <tr><td style="color:#6b7280;">Admin Account</td><td>{{ request.user.get_full_name }} ({{ request.user.username }})</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-envelope"></i> Email Configuration</h3></div>
+    <div class="ap-card-body">
+      <div class="ap-alert ap-alert-info"><i class="fa fa-circle-info"></i> Email settings are configured in <code>cashub/settings.py</code>. Update <code>EMAIL_HOST_USER</code> and <code>EMAIL_HOST_PASSWORD</code> before deployment.</div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <tbody>
+            <tr><td style="color:#6b7280;width:200px;">Current Backend</td><td><code>django.core.mail.backends.smtp.EmailBackend</code></td></tr>
+            <tr><td style="color:#6b7280;">SMTP Host</td><td>smtp.gmail.com : 587 (TLS)</td></tr>
+            <tr><td style="color:#6b7280;">For Production</td><td>Replace Gmail with the designated CAS Hub email</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-rocket"></i> Pre-Deployment Checklist</h3></div>
+    <div class="ap-card-body">
+      <div style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.87rem;">
+        <div style="display:flex;gap:0.6rem;"><i class="fa fa-square-check" style="color:#059669;margin-top:2px;"></i><span>Set <code>DEBUG = False</code> in settings.py</span></div>
+        <div style="display:flex;gap:0.6rem;"><i class="fa fa-square-check" style="color:#059669;margin-top:2px;"></i><span>Generate a new strong <code>SECRET_KEY</code></span></div>
+        <div style="display:flex;gap:0.6rem;"><i class="fa fa-square-check" style="color:#059669;margin-top:2px;"></i><span>Update <code>ALLOWED_HOSTS</code> with PythonAnywhere domain</span></div>
+        <div style="display:flex;gap:0.6rem;"><i class="fa fa-square-check" style="color:#059669;margin-top:2px;"></i><span>Switch email to designated CAS Hub email</span></div>
+        <div style="display:flex;gap:0.6rem;"><i class="fa fa-square-check" style="color:#059669;margin-top:2px;"></i><span>Run <code>python manage.py collectstatic</code></span></div>
+        <div style="display:flex;gap:0.6rem;"><i class="fa fa-square-check" style="color:#059669;margin-top:2px;"></i><span>Change admin password before going live</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-link"></i> Quick Links</h3></div>
+    <div class="ap-card-body" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a href="/admin/" class="btn btn-ghost"><i class="fa fa-database"></i> Django Admin</a>
+      <a href="{% url 'dashboard' %}" class="btn btn-ghost"><i class="fa fa-home"></i> Student Portal</a>
+      <a href="{% url 'admin_portal:audit_log' %}" class="btn btn-ghost"><i class="fa fa-shield-halved"></i> Audit Log</a>
+      <a href="{% url 'admin_portal:user_list' %}?status=pending" class="btn btn-warning"><i class="fa fa-user-clock"></i> Pending Users</a>
+      <a href="{% url 'admin_portal:event_list' %}?status=pending" class="btn btn-warning"><i class="fa fa-flag"></i> Pending Events</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

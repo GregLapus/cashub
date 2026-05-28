@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Verification Queue{% endblock %}
+{% block page_title %}Account Verification Queue{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><span><i class="fa fa-user-check"></i> Pending Registrations ({{ pending_users|length }})</span></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Student</th><th>ID Number</th><th>Course</th><th>Year</th><th>Registered</th><th>Load Slip</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for u in pending_users %}
+      <tr>
+        <td><strong>{{ u.get_full_name }}</strong><br><small style="color:#888;">{{ u.username }}</small></td>
+        <td>{{ u.student_id }}</td>
+        <td>{{ u.course }}</td>
+        <td>{{ u.year_level }}</td>
+        <td>{{ u.date_joined|date:"M d, Y" }}</td>
+        <td>{% if u.load_slip %}<a href="{{ u.load_slip.url }}" target="_blank" class="btn btn-sm btn-secondary"><i class="fa fa-image"></i> View</a>{% else %}<span style="color:#aaa;">None</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'accounts:verify_user' u.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button name="action" value="approve" class="btn btn-sm btn-success"><i class="fa fa-check"></i> Approve</button>
+          </form>
+          <form method="post" action="{% url 'accounts:verify_user' u.id %}" style="display:inline;margin-left:4px;" onsubmit="setReason(this)">
+            {% csrf_token %}
+            <input type="hidden" name="reason" id="reason_{{ u.id }}" value="">
+            <button name="action" value="reject" class="btn btn-sm btn-danger" onclick="promptReason({{ u.id }})"><i class="fa fa-times"></i> Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;color:#aaa;padding:2rem;">No pending registrations.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+function promptReason(uid) {
+  var reason = prompt("Reason for rejection:");
+  if (reason) document.getElementById("reason_" + uid).value = reason;
+}
+</script>
+{% endblock %}

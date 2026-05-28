@@ -1,0 +1,72 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:student_add' %}" class="btn btn-primary btn-sm"><i class="fa fa-user-plus"></i> Add Student</a>
+{% if pending_events %}<a href="{% url 'admin_portal:event_list' %}?status=pending" class="btn btn-warning btn-sm"><i class="fa fa-flag"></i> {{ pending_events }} Pending Events</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="ap-stats">
+  <div class="ap-stat"><div class="ap-stat-icon ic-blue"><i class="fa fa-user-graduate"></i></div><div><div class="ap-stat-val">{{ total_students }}</div><div class="ap-stat-label">Total Students</div><div class="ap-stat-sub">{{ active_students }} active</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-purple"><i class="fa fa-building"></i></div><div><div class="ap-stat-val">{{ total_orgs }}</div><div class="ap-stat-label">Organizations</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-amber"><i class="fa fa-flag"></i></div><div><div class="ap-stat-val">{{ pending_events }}</div><div class="ap-stat-label">Pending Events</div><div class="ap-stat-sub">{{ approved_events }} approved</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-green"><i class="fa fa-arrow-trend-up"></i></div><div><div class="ap-stat-val">₱{{ total_budget|floatformat:0 }}</div><div class="ap-stat-label">Total Budget</div></div></div>
+  <div class="ap-stat"><div class="ap-stat-icon ic-teal"><i class="fa fa-folder-open"></i></div><div><div class="ap-stat-val">{{ total_docs }}</div><div class="ap-stat-label">Documents</div></div></div>
+</div>
+<div class="ap-grid-2" style="margin-bottom:1.25rem;">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-user-plus"></i> Recent Students Added</h3><a href="{% url 'admin_portal:student_list' %}" class="btn btn-ghost btn-sm">View All</a></div>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>Name</th><th>ID</th><th>Program</th><th>Year</th></tr></thead>
+        <tbody>
+        {% for s in recent_students %}
+        <tr>
+          <td><div style="font-weight:600;font-size:0.84rem;">{{ s.full_name }}</div></td>
+          <td style="font-size:0.8rem;">{{ s.student_id }}</td>
+          <td><span style="font-size:0.72rem;font-weight:700;color:var(--ap-secondary);">{{ s.program }}</span></td>
+          <td style="font-size:0.8rem;">{{ s.get_year_display_name }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="ap-table-empty">No students yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-calendar-check"></i> Upcoming Events</h3><a href="{% url 'admin_portal:event_list' %}" class="btn btn-ghost btn-sm">All Events</a></div>
+    <div class="ap-card-body">
+      {% for event in upcoming_events %}
+      <div style="display:flex;gap:0.75rem;align-items:flex-start;padding:0.65rem 0;border-bottom:1px solid #f3f4f6;">
+        <div style="background:var(--ap-primary);color:#fff;border-radius:8px;padding:0.3rem 0.6rem;text-align:center;min-width:42px;flex-shrink:0;">
+          <div style="font-size:1rem;font-weight:900;line-height:1;">{{ event.event_date|date:"d" }}</div>
+          <div style="font-size:0.58rem;text-transform:uppercase;">{{ event.event_date|date:"M" }}</div>
+        </div>
+        <div><div style="font-weight:600;font-size:0.85rem;">{{ event.title }}</div><div style="font-size:0.75rem;color:#6b7280;">{{ event.organization }}</div></div>
+      </div>
+      {% empty %}<p style="color:#9ca3af;font-size:0.85rem;">No upcoming events.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="ap-grid-2">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-chart-pie"></i> Students by Program</h3></div>
+    <div class="ap-card-body">
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;">
+        <div style="text-align:center;"><div style="font-size:2rem;font-weight:900;color:var(--ap-primary);">{{ bsit_count }}</div><div style="font-size:0.78rem;color:#6b7280;">BSIT</div><div style="font-size:0.7rem;color:#9ca3af;">BS Info Technology</div></div>
+        <div style="text-align:center;"><div style="font-size:2rem;font-weight:900;color:var(--ap-secondary);">{{ bscs_count }}</div><div style="font-size:0.78rem;color:#6b7280;">BSCS</div><div style="font-size:0.7rem;color:#9ca3af;">BS Computer Science</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-clock-rotate-left"></i> Recent Activity</h3><a href="{% url 'admin_portal:audit_log' %}" class="btn btn-ghost btn-sm">Full Log</a></div>
+    <div class="ap-card-body" style="padding:0.75rem 1.4rem;">
+      {% for log in recent_logs %}
+      <div style="display:flex;gap:0.6rem;padding:0.5rem 0;border-bottom:1px solid #f3f4f6;">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--ap-secondary);flex-shrink:0;margin-top:6px;"></div>
+        <div><div style="font-size:0.8rem;">{{ log.description|truncatechars:55 }}</div><div style="font-size:0.72rem;color:#9ca3af;">{{ log.timestamp|date:"M d H:i" }}</div></div>
+      </div>
+      {% empty %}<p style="color:#9ca3af;font-size:0.85rem;">No activity yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}{{ action }} Organization{% endblock %}
+{% block page_title %}{{ action }} Organization{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:org_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<div style="max-width:640px;">
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-building"></i> Organization Details</h3></div>
+    <div class="ap-card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Organization Name *</label>{{ form.name }}</div>
+          <div class="ap-form-group"><label class="ap-label">Abbreviation</label>{{ form.abbreviation }}</div>
+        </div>
+        <div class="ap-form-group"><label class="ap-label">Description</label>{{ form.description }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Logo</label>{{ form.logo }}</div>
+          <div class="ap-form-group"><label class="ap-label">Founded Date</label>{{ form.founded_date }}</div>
+        </div>
+        <div class="ap-form-group" style="display:flex;align-items:center;gap:0.5rem;"><label style="margin:0;font-size:0.85rem;display:flex;align-items:center;gap:0.4rem;">{{ form.is_active }} Organization is Active</label></div>
+        {% if form.errors %}<div class="ap-alert ap-alert-danger" style="margin-top:0.75rem;">Please fix the errors above.</div>{% endif %}
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {{ action }} Organization</button>
+          <a href="{% url 'admin_portal:org_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

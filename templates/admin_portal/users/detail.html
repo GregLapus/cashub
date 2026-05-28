@@ -1,0 +1,183 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}{{ target.get_full_name }}{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'admin_portal:user_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back to Users</a>
+{% endblock %}
+
+{% block content %}
+<div class="ap-grid-sidebar">
+  <!-- LEFT PANEL -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+
+    <!-- Profile Card -->
+    <div class="ap-card">
+      <div class="ap-card-body" style="text-align:center;padding:1.75rem;">
+        {% if target.profile_picture %}
+        <img src="{{ target.profile_picture.url }}" class="u-avatar xl" style="margin:0 auto 1rem;">
+        {% else %}
+        <div class="u-avatar xl" style="margin:0 auto 1rem;font-size:2rem;">{{ target.first_name|first }}{{ target.last_name|first }}</div>
+        {% endif %}
+        <h2 style="font-size:1.1rem;font-weight:800;">
+          {{ target.get_full_name }}
+          {% if target.is_verified_badge %}<i class="fa fa-circle-check" style="color:#059669;" title="Verified"></i>{% endif %}
+        </h2>
+        <div style="color:#6b7280;font-size:0.83rem;margin:0.25rem 0;">{{ target.student_id }}</div>
+        <div style="margin:0.5rem 0;">
+          <span class="badge badge-{{ target.status }}">{{ target.get_status_display }}</span>
+          <span class="badge badge-{{ target.role }}" style="margin-left:4px;">{{ target.get_role_display }}</span>
+        </div>
+        <div style="font-size:0.82rem;color:#6b7280;">{{ target.course }} — Year {{ target.year_level }}</div>
+        <div style="font-size:0.8rem;color:#9ca3af;margin-top:0.25rem;">{{ target.email }}</div>
+      </div>
+    </div>
+
+    <!-- Actions Card -->
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-sliders"></i> Actions</h3></div>
+      <div class="ap-card-body" style="display:flex;flex-direction:column;gap:0.6rem;">
+        {% if target.status == 'pending' %}
+        <form method="post" action="{% url 'admin_portal:user_verify' target.id %}">
+          {% csrf_token %}
+          <button name="action" value="approve" class="btn btn-success" style="width:100%;justify-content:center;">
+            <i class="fa fa-check-circle"></i> Approve & Verify
+          </button>
+        </form>
+        <div style="display:flex;gap:0.5rem;">
+          <input type="text" id="reject_reason" placeholder="Rejection reason..." class="ap-input">
+          <form method="post" action="{% url 'admin_portal:user_verify' target.id %}" id="reject_form">
+            {% csrf_token %}
+            <input type="hidden" name="reason" id="reason_val">
+            <button type="button" name="action" value="reject" class="btn btn-danger" onclick="submitReject()">
+              <i class="fa fa-times"></i> Reject
+            </button>
+          </form>
+        </div>
+        {% elif target.status == 'rejected' %}
+        <form method="post" action="{% url 'admin_portal:user_verify' target.id %}">
+          {% csrf_token %}
+          <button name="action" value="approve" class="btn btn-success" style="width:100%;justify-content:center;">
+            <i class="fa fa-rotate-left"></i> Re-approve Account
+          </button>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'admin_portal:user_verify' target.id %}" style="display:flex;gap:0.5rem;align-items:center;">
+          {% csrf_token %}
+          <select name="role" class="ap-input" style="flex:1;">
+            {% for val, label in target._meta.get_field("role").choices %}
+            <option value="{{ val }}" {% if val == target.role %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button name="action" value="change_role" class="btn btn-primary btn-sm">Change Role</button>
+        </form>
+        {% if target.is_active %}
+        <form method="post" action="{% url 'admin_portal:user_verify' target.id %}" onsubmit="return confirm('Deactivate this account?')">
+          {% csrf_token %}
+          <button name="action" value="deactivate" class="btn btn-ghost" style="width:100%;justify-content:center;color:#dc2626;">
+            <i class="fa fa-ban"></i> Deactivate Account
+          </button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'admin_portal:user_verify' target.id %}">
+          {% csrf_token %}
+          <button name="action" value="activate" class="btn btn-success" style="width:100%;justify-content:center;">
+            <i class="fa fa-circle-play"></i> Reactivate Account
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Load Slip -->
+    {% if target.load_slip %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-id-card"></i> Load Slip</h3></div>
+      <div class="ap-card-body" style="text-align:center;">
+        <img src="{{ target.load_slip.url }}" style="max-width:100%;border-radius:8px;border:1px solid #e5e7eb;">
+        <a href="{{ target.load_slip.url }}" target="_blank" class="btn btn-ghost btn-sm" style="margin-top:0.75rem;">
+          <i class="fa fa-external-link-alt"></i> Open Full Size
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+
+    <!-- Info Table -->
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-circle-info"></i> Account Information</h3></div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <tbody>
+            <tr><td style="color:#6b7280;width:180px;">Full Name</td><td><strong>{{ target.get_full_name }}</strong></td></tr>
+            <tr><td style="color:#6b7280;">Username</td><td>{{ target.username }}</td></tr>
+            <tr><td style="color:#6b7280;">Student ID</td><td>{{ target.student_id }}</td></tr>
+            <tr><td style="color:#6b7280;">Email</td><td>{{ target.email }}</td></tr>
+            <tr><td style="color:#6b7280;">Course</td><td>{{ target.course }}</td></tr>
+            <tr><td style="color:#6b7280;">Year Level</td><td>{{ target.year_level }}</td></tr>
+            <tr><td style="color:#6b7280;">Registered</td><td>{{ target.date_joined|date:"F d, Y H:i" }}</td></tr>
+            <tr><td style="color:#6b7280;">Verified On</td><td>{{ target.date_verified|date:"F d, Y H:i"|default:"Not yet verified" }}</td></tr>
+            {% if target.rejection_reason %}
+            <tr><td style="color:#6b7280;">Rejection Reason</td><td style="color:#dc2626;">{{ target.rejection_reason }}</td></tr>
+            {% endif %}
+            <tr><td style="color:#6b7280;">Account Active</td><td>{% if target.is_active %}<span class="badge badge-verified">Yes</span>{% else %}<span class="badge badge-rejected">No</span>{% endif %}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Memberships -->
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-users"></i> Organization Memberships</h3></div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <thead><tr><th>Organization</th><th>Role</th><th>Joined</th></tr></thead>
+          <tbody>
+          {% for m in memberships %}
+          <tr>
+            <td><strong>{{ m.organization.name }}</strong></td>
+            <td><span class="badge badge-{{ m.role }}">{{ m.get_role_display }}</span></td>
+            <td style="font-size:0.8rem;color:#6b7280;">{{ m.date_joined|date:"M d, Y" }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="3" class="ap-table-empty">Not a member of any organization.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-clock-rotate-left"></i> Recent Activity</h3></div>
+      <div class="ap-card-body" style="padding:0.75rem 1.4rem;">
+        <div class="ap-timeline">
+          {% for log in logs %}
+          <div class="ap-timeline-item">
+            <div class="ap-tl-dot"></div>
+            <div>
+              <div style="font-size:0.8rem;">{{ log.description }}</div>
+              <div class="ap-tl-time">{{ log.timestamp|date:"M d, Y H:i" }}</div>
+            </div>
+          </div>
+          {% empty %}<p style="color:#9ca3af;font-size:0.85rem;">No activity recorded.</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function submitReject() {
+  const reason = document.getElementById('reject_reason').value;
+  if (!reason) { alert('Please enter a rejection reason.'); return; }
+  document.getElementById('reason_val').value = reason;
+  const form = document.getElementById('reject_form');
+  const hidden = document.createElement('input');
+  hidden.type = 'hidden'; hidden.name = 'action'; hidden.value = 'reject';
+  form.appendChild(hidden);
+  form.submit();
+}
+</script>
+{% endblock %}

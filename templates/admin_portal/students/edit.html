@@ -1,0 +1,74 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Edit Student{% endblock %}
+{% block page_title %}Edit Student{% endblock %}
+{% block topbar_actions %}<a href="{% url 'admin_portal:student_list' %}" class="ap-back-btn"><i class="fa fa-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<div class="ap-grid-sidebar">
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div class="ap-card">
+      <div class="ap-card-body" style="text-align:center;padding:1.5rem;">
+        <div class="u-avatar xl" style="margin:0 auto 0.75rem;font-size:2rem;">{{ student.full_name|first|upper }}</div>
+        <h3 style="font-size:1rem;font-weight:800;">{{ student.full_name }}</h3>
+        <div style="color:#6b7280;font-size:0.82rem;margin:0.2rem 0;">{{ student.student_id }}</div>
+        <div>{% if student.is_active_student %}<span class="badge badge-verified">Active</span>{% else %}<span class="badge badge-rejected">Inactive</span>{% endif %}</div>
+        <div style="font-size:0.8rem;color:#6b7280;margin-top:0.4rem;">{{ student.get_program_display_name }}</div>
+        <div style="font-size:0.8rem;color:#6b7280;">{{ student.get_year_display_name }}</div>
+      </div>
+    </div>
+    <div class="ap-card">
+      <div class="ap-card-header"><h3>Account Actions</h3></div>
+      <div class="ap-card-body" style="display:flex;flex-direction:column;gap:0.6rem;">
+        <form method="post" onsubmit="return confirm('Change status?')">
+          {% csrf_token %}<input type="hidden" name="action" value="toggle_status">
+          <button type="submit" class="btn {% if student.is_active_student %}btn-danger{% else %}btn-success{% endif %}" style="width:100%;justify-content:center;">
+            <i class="fa fa-{% if student.is_active_student %}ban{% else %}circle-play{% endif %}"></i>
+            {% if student.is_active_student %}Deactivate{% else %}Activate{% endif %} Account
+          </button>
+        </form>
+        <div style="border-top:1px solid #e5e7eb;padding-top:0.6rem;">
+          <p style="font-size:0.8rem;font-weight:600;margin-bottom:0.4rem;">Reset Password</p>
+          <form method="post">
+            {% csrf_token %}<input type="hidden" name="action" value="reset_password">
+            <input type="text" name="new_password" class="ap-input" placeholder="New password (blank = Student ID)" style="margin-bottom:0.4rem;">
+            <button type="submit" class="btn btn-warning" style="width:100%;justify-content:center;"><i class="fa fa-key"></i> Reset Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% if memberships %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h3><i class="fa fa-users"></i> Organizations</h3></div>
+      <div class="ap-card-body">
+        {% for m in memberships %}<div style="padding:0.4rem 0;border-bottom:1px solid #f3f4f6;font-size:0.84rem;"><strong>{{ m.organization.name }}</strong><span class="badge badge-student" style="margin-left:4px;">{{ m.get_role_display }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="ap-card">
+    <div class="ap-card-header"><h3><i class="fa fa-pen"></i> Edit Information</h3></div>
+    <div class="ap-card-body">
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="edit">
+        <div class="ap-form-group"><label class="ap-label">Full Name *</label><input type="text" name="full_name" class="ap-input" value="{{ student.full_name }}" required></div>
+        <div class="ap-form-group"><label class="ap-label">Student ID *</label><input type="text" name="student_id" class="ap-input" value="{{ student.student_id }}" required></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="ap-form-group"><label class="ap-label">Year Level</label>
+            <select name="year_level" class="ap-input">
+              {% for val, label in year_choices %}<option value="{{ val }}" {% if val == student.year_level %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="ap-form-group"><label class="ap-label">Program</label>
+            <select name="program" class="ap-input">
+              {% for code, name in program_choices %}<option value="{{ code }}" {% if code == student.program %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Changes</button>
+          <a href="{% url 'admin_portal:student_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

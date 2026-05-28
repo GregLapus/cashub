@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — CAS Hub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/cashub.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @media (max-width: 480px) {
+      .auth-card { padding: 2rem 1.25rem; border-radius: 0; min-height: 100vh; max-width: 100%; box-shadow: none; }
+      .auth-wrapper { align-items: flex-start; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-badge">CH</div>
+      <h1>CAS Hub</h1>
+      <p>NORSU — College of Arts &amp; Sciences</p>
+    </div>
+
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" style="font-size:0.85rem;">
+      {{ message }}
+    </div>
+    {% endfor %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label"><i class="fa fa-id-card"></i> Student ID / Username</label>
+        <input type="text" name="student_id" class="form-control" placeholder="Enter your Student ID or Username" required autofocus autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><i class="fa fa-lock"></i> Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter your Password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;margin-top:0.5rem;">
+        <i class="fa fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:1rem;font-size:0.85rem;color:#666;">
+      New student? <a href="{% url 'accounts:register' %}" style="color:var(--cas-secondary);font-weight:600;">Create an Account</a>
+    </div>
+
+    <div style="text-align:center;margin-top:0.75rem;font-size:0.78rem;color:#aaa;border-top:1px solid #eee;padding-top:0.75rem;">
+      <i class="fa fa-shield-halved" style="color:var(--cas-primary);"></i>
+      CAS-exclusive access only. Contact the CAS Admin if you can't log in.
+    </div>
+  </div>
+</div>
+</body>
+</html>
